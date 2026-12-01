@@ -1,0 +1,15 @@
+{
+  "name": "transparent-memory",
+  "displayName": "Transparent Memory · 透明本地记忆库",
+  "version": "1.0.0",
+  "description": "基于本地透明 Markdown 与 SQLite FTS5 的中英文混合记忆引擎：支持自动目录维护、[[wikilink]] 关联图谱、MCP 工具、PreInvocation 渐进式召回以及 VS Code / Obsidian 直接编辑。",
+  "author": "ASK-zzk",
+  "homepage": "https://github.com/ASK-zzk/Antigravity-Claude-like-memory-plugin",
+  "repository": "https://github.com/ASK-zzk/Antigravity-Claude-like-memory-plugin",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "搜索我之前保存的偏好和调试经验",
+    "把这次排错的根因和解决方案整理写入透明记忆库",
+    "查看当前记忆库状态并重建本地 SQLite FTS5 索引"
+  ]
+}

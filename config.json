@@ -1,0 +1,12 @@
+{
+  "globalMemoryDir": "~/.gemini/memory",
+  "enableWorkspaceMemory": true,
+  "autoRecall": {
+    "enabled": true,
+    "injectCatalogOnFirstTurn": true,
+    "maxCatalogLines": 45,
+    "turnRecallTopK": 3,
+    "minQueryChars": 6,
+    "skipInputMarkers": ["[CONTEXT_AUTOSPLIT_CHILD]"]
+  }
+}

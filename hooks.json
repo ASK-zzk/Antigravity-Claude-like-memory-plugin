@@ -1,0 +1,12 @@
+{
+  "transparent-memory-recall": {
+    "enabled": true,
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node --no-warnings scripts/memory_hook.mjs",
+        "timeout": 5
+      }
+    ]
+  }
+}
