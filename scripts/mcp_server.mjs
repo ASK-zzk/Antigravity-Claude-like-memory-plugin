@@ -12,6 +12,13 @@ const TOOLS = [
     name: "memory_search",
     description:
       "搜索本地透明 Markdown 记忆（支持中英文混合 FTS5 BM25 检索、标签过滤、全局与工作区双作用域及 1-hop [[wikilink]] 关联）。Search local transparent Markdown memories with CJK+code FTS5 BM25 ranking.",
+    annotations: {
+      title: "Search Memories",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: "object",
       properties: {
@@ -39,6 +46,13 @@ const TOOLS = [
     name: "memory_read",
     description:
       "读取指定 Markdown 记忆文件的完整内容、Frontmatter 元数据以及出链/反向链接。Read full Markdown content, frontmatter, outlinks, and backlinks.",
+    annotations: {
+      title: "Read Memory",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: "object",
       properties: {
@@ -59,6 +73,13 @@ const TOOLS = [
     name: "memory_write",
     description:
       "写入或更新透明 Markdown 记忆文件（支持 upsert / append / replace_section），自动防密钥泄露并同步 SQLite 索引与 MEMORY.md 目录。Write or update a Markdown memory note.",
+    annotations: {
+      title: "Write Memory",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: "object",
       properties: {
@@ -95,6 +116,13 @@ const TOOLS = [
     name: "memory_delete",
     description:
       "删除指定记忆文件或其中的某个 H2 章节（受保护的 MEMORY.md 不允许整文件删除），并同步更新索引。Delete a memory note or H2 section.",
+    annotations: {
+      title: "Delete Memory",
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: "object",
       properties: {
@@ -116,6 +144,13 @@ const TOOLS = [
     name: "memory_status",
     description:
       "查看透明记忆库状态（文件数、分块数、wikilink 数量、标签分布及索引路径），可选触发全量重建索引。Inspect memory store status or reindex.",
+    annotations: {
+      title: "Memory Store Status",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: "object",
       properties: {
