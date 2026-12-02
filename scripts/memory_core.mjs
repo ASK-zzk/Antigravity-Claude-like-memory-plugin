@@ -60,6 +60,7 @@ export const DEFAULT_CONFIG = {
     maxCatalogLines: 45,
     turnRecallTopK: 3,
     minQueryChars: 6,
+    learnRouting: true,
     skipInputMarkers: ["[CONTEXT_AUTOSPLIT_CHILD]"],
   },
 };
@@ -100,6 +101,8 @@ export function loadConfig() {
     minQueryChars: Number.isFinite(Number(rawAuto.minQueryChars))
       ? Math.max(1, Number(rawAuto.minQueryChars))
       : DEFAULT_CONFIG.autoRecall.minQueryChars,
+    learnRouting:
+      rawAuto.learnRouting !== undefined ? Boolean(rawAuto.learnRouting) : DEFAULT_CONFIG.autoRecall.learnRouting,
     skipInputMarkers: Array.isArray(rawAuto.skipInputMarkers)
       ? Array.from(
           new Set(rawAuto.skipInputMarkers.filter((m) => typeof m === "string" && m.length > 0))

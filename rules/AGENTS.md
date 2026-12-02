@@ -11,6 +11,10 @@ Local human-editable Markdown memory lives at `~/.gemini/memory/` (global) and o
 - Use `scope: "global"` for cross-project habits/pitfalls and `scope: "workspace"` for repo-specific conventions.
 - Use clear `title`, concise `summary`, relevant `tags`, and `[[wikilinks]]` to related notes.
 
+## /learn & Knowledge Routing
+- During `/learn` or end-of-task capture, call `memory_search` first to avoid duplicating existing notes or bloating always-on Rules.
+- Route strict always-on guardrails -> **Rules** (`GEMINI.md` / `.agents/rules/`), multi-step SOPs -> **Skills**, and debugging root causes, environment pitfalls, architectural rationale, or preferences -> `memory_write`.
+
 ## Safety & Hygiene
 - **Never** write API keys, tokens, passwords, private keys, or sensitive credentials into memory files.
 - Never overwrite `<!-- PINNED:START -->...<!-- PINNED:END -->` in `MEMORY.md` or delete `MEMORY.md`.

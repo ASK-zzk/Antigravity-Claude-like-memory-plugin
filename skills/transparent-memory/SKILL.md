@@ -40,3 +40,11 @@ Use this skill when organizing, curating, consolidating, or debugging the local 
 2. Search overlapping topics with `memory_search` and read full files with `memory_read`.
 3. Merge redundant bullets into canonical H2 sections using `memory_write` (`mode: "replace_section"` or `"upsert"`), update `summary` & `[[wikilinks]]`, and delete obsolete stub notes via `memory_delete`.
 4. Never store API keys, tokens, or private keys (`sk-`, `ghp_`, `AIza`, `PRIVATE KEY` blocks are blocked automatically).
+
+## 5. `/learn` Consolidation & Three-Tier Routing
+When `/learn` is invoked (or when distilling session lessons), avoid dumping every finding into always-on Rules:
+1. Run `memory_search` first to see whether the topic already exists in `~/.gemini/memory/` or `<workspaceRoot>/.agents/memory/`.
+2. Route each takeaway to the right layer:
+   - **Rules** (`GEMINI.md` / `AGENTS.md` / `.agents/rules/*.md`): short, strict behavioral guardrails required on every turn.
+   - **Skills** (`skills/<name>/SKILL.md`): repeatable multi-step workflows, templates, or runbooks.
+   - **Transparent Memory** (`memory_write`): debugging root causes, environment pitfalls, architectural rationale, and granular user/project preferences (zero always-on token cost; retrieved on demand via FTS5).

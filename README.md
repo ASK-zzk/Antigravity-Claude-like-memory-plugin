@@ -127,6 +127,18 @@ node --no-warnings scripts/memory_cli.mjs selftest
 
 ---
 
+## 与 `/learn` 三层分流联动 / `/learn` Integration
+
+本插件会自动与 Antigravity 原生 `/learn` 命令联动：触发 `/learn` 时，`PreInvocation` Hook 与全局规则会引导 Agent 先执行 `memory_search` 查重，再按经验类型自动分流，避免把大量排错细节塞满常驻上下文：
+
+| 沉淀内容类型 | 归档去向 | 适用原因 |
+| :--- | :--- | :--- |
+| **硬性行为红线 / 全局规范** | **Rules**（`GEMINI.md` / `.agents/rules/`） | 短小精炼，每轮必守 |
+| **多步操作流程 / SOP 模板** | **Skills**（`skills/<name>/SKILL.md`） | 渐进式披露，按任务触发 |
+| **排错根因、环境踩坑、架构背景、细分偏好** | **Transparent Memory**（`memory_write`） | **0 常驻开销**，支持无限积累与 FTS5 按需检索 |
+
+---
+
 ## 配置说明 / Configuration (`config.json`)
 
 ```json
@@ -139,6 +151,7 @@ node --no-warnings scripts/memory_cli.mjs selftest
     "maxCatalogLines": 45,
     "turnRecallTopK": 3,
     "minQueryChars": 6,
+    "learnRouting": true,
     "skipInputMarkers": ["[CONTEXT_AUTOSPLIT_CHILD]"]
   }
 }
@@ -151,6 +164,7 @@ node --no-warnings scripts/memory_cli.mjs selftest
 - `autoRecall.maxCatalogLines`：首轮摘要注入的最大行数。
 - `autoRecall.turnRecallTopK`：每轮自动召回的最大记忆条数。
 - `autoRecall.minQueryChars`：触发自动检索的最小用户输入字符数。
+- `autoRecall.learnRouting`：是否在检测到 `/learn` 指令时注入三层分流与查重提示（默认 `true`）。
 - `autoRecall.skipInputMarkers`：当用户输入包含列表中的任意标记字符串时，Hook 跳过注入并直接返回 `{}`。
 
 ---

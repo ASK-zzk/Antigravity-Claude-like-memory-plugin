@@ -84,6 +84,12 @@ function formatHitLine(hit) {
   return `- [${hit.scope}] ${hit.path}${headingPart}: ${brief}`;
 }
 
+const LEARN_ROUTING_HINT = [
+  "[transparent-memory] /learn Routing:",
+  "- Run `memory_search` first to avoid duplicate entries and merge into existing notes when applicable.",
+  "- Route strict always-on guardrails -> Rules, multi-step SOPs -> Skills, and debugging root causes / env pitfalls / architectural rationale / preferences -> `memory_write` (`global` or `workspace`).",
+].join("\n");
+
 async function main() {
   const config = loadConfig();
   if (!config.autoRecall?.enabled) {
@@ -103,6 +109,9 @@ async function main() {
     writeOut({});
     return;
   }
+
+  const isLearnPrompt =
+    config.autoRecall.learnRouting !== false && /(?:^|\s)\/learn(?:\s|$)/i.test(lastUserInput);
 
   const conversationId = typeof input.conversationId === "string" && input.conversationId.trim()
     ? input.conversationId.trim()
@@ -162,6 +171,10 @@ async function main() {
       }
     }
 
+    if (isLearnPrompt) {
+      parts.push(LEARN_ROUTING_HINT);
+    }
+
     convState.seenFirstTurn = true;
     convState.turn = nextTurn;
     convState.recentHits = [
@@ -182,7 +195,7 @@ async function main() {
     return;
   }
 
-  // Later turns: never re-inject MEMORY.md; only emit <= 6-line hint for fresh high-confidence hits
+  // Later turns: never re-inject MEMORY.md; only emit <= 6-line hint for fresh high-confidence hits or /learn routing
   let freshHits = [];
   if (queryText.length >= minQueryChars) {
     const searchRes = searchMemory({
@@ -208,18 +221,25 @@ async function main() {
   ];
   saveJsonSafe(statePath, convState);
 
-  if (freshHits.length === 0) {
+  if (freshHits.length === 0 && !isLearnPrompt) {
     writeOut({});
     return;
   }
 
-  const hintLines = [
-    "[transparent-memory] 相关记忆命中（可用 memory_read 读取完整内容）:",
-    ...freshHits.slice(0, 3).map(formatHitLine),
-  ].slice(0, 6);
+  const laterParts = [];
+  if (isLearnPrompt) {
+    laterParts.push(LEARN_ROUTING_HINT);
+  }
+  if (freshHits.length > 0) {
+    const hintLines = [
+      "[transparent-memory] 相关记忆命中（可用 memory_read 读取完整内容）:",
+      ...freshHits.slice(0, 3).map(formatHitLine),
+    ].slice(0, 6);
+    laterParts.push(hintLines.join("\n"));
+  }
 
   writeOut({
-    injectSteps: [{ systemMessage: { systemMessage: hintLines.join("\n") } }],
+    injectSteps: [{ systemMessage: { systemMessage: laterParts.join("\n\n") } }],
     terminationBehavior: "",
   });
 }
