@@ -63,22 +63,24 @@ node --no-warnings scripts/memory_cli.mjs selftest
 Antigravity 出于安全策略限制，默认会在首次调用插件 MCP 工具时弹出权限确认（且 `mcp_config.json` 不支持插件内静默跳过）。你可以任选以下两种方式配置一次即可全局免弹窗：
 
 - **方式一（弹窗直接放行）**：首次弹出 `Allow using this MCP tool?` 时选择 **Yes, and always allow**。
-- **方式二（Settings 一次性放行）**：打开 Antigravity 左侧 **Settings → Global Settings → Permission Grants**，在 Allow 规则中添加：
+- **方式二（Settings 一次性放行）**：打开 Antigravity 左侧 **Settings → Global Settings → Permission Grants → MCP Tools**，在 Allow 规则中添加（**不要**在桌面端 MCP Tools 输入框外层套 `mcp(...)`）：
 
   ```text
-  mcp(transparent-memory_memory-engine/*)
+  transparent-memory_memory-engine/*
   ```
 
   如果希望保留删除记忆（`memory_delete`）时的弹窗确认、仅自动放行查询与写入，可改用以下 4 条规则：
 
   ```text
-  mcp(transparent-memory_memory-engine/memory_search)
-  mcp(transparent-memory_memory-engine/memory_read)
-  mcp(transparent-memory_memory-engine/memory_status)
-  mcp(transparent-memory_memory-engine/memory_write)
+  transparent-memory_memory-engine/memory_search
+  transparent-memory_memory-engine/memory_read
+  transparent-memory_memory-engine/memory_status
+  transparent-memory_memory-engine/memory_write
   ```
 
-> **Note (EN)**: To avoid repeated MCP approval prompts, either choose **Yes, and always allow** on prompt or add `mcp(transparent-memory_memory-engine/*)` under **Settings → Global Settings → Permission Grants**.
+  > 如果使用的是 Antigravity CLI 的统一 `/permissions` 规则命令，则对应写法为 `mcp(transparent-memory_memory-engine/*)`。
+
+> **Note (EN)**: To avoid repeated MCP approval prompts, choose **Yes, and always allow** on prompt, or add `transparent-memory_memory-engine/*` (without `mcp(...)` wrapper) under **Settings → Global Settings → Permission Grants → MCP Tools** (`mcp(transparent-memory_memory-engine/*)` is only for CLI `/permissions`).
 
 ---
 
