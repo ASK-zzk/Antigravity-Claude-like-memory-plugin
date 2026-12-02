@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -90,6 +91,92 @@ const LEARN_ROUTING_HINT = [
   "- Route strict always-on guardrails -> Rules, multi-step SOPs -> Skills, and debugging root causes / env pitfalls / architectural rationale / preferences -> `memory_write` (`global` or `workspace`).",
 ].join("\n");
 
+function sha1Hex(text) {
+  return crypto.createHash("sha1").update(String(text || ""), "utf8").digest("hex");
+}
+
+function findLatestExplicitUserStep(transcriptPath) {
+  if (!transcriptPath || typeof transcriptPath !== "string") return null;
+  let fd;
+  try {
+    if (!fs.existsSync(transcriptPath)) return null;
+    const stat = fs.statSync(transcriptPath);
+    if (!stat.isFile() || stat.size === 0) return null;
+
+    fd = fs.openSync(transcriptPath, "r");
+    const chunkSize = 256 * 1024;
+    let pos = stat.size;
+    let carry = Buffer.alloc(0);
+
+    while (pos > 0) {
+      const readStart = Math.max(0, pos - chunkSize);
+      const len = pos - readStart;
+      const buf = Buffer.allocUnsafe(len);
+      fs.readSync(fd, buf, 0, len, readStart);
+
+      const combined = carry.length > 0 ? Buffer.concat([buf, carry]) : buf;
+      let end = combined.length;
+
+      for (let i = combined.length - 1; i >= 0; i--) {
+        if (combined[i] === 0x0a) {
+          const lineBuf = combined.subarray(i + 1, end);
+          end = i;
+          const line = lineBuf.toString("utf8").trim();
+          if (line) {
+            try {
+              const obj = JSON.parse(line);
+              if (obj && obj.type === "USER_INPUT" && (!obj.source || obj.source === "USER_EXPLICIT")) {
+                return Number.isInteger(obj.step_index) ? obj.step_index : null;
+              }
+            } catch {
+              // skip malformed line
+            }
+          }
+        }
+      }
+
+      carry = combined.subarray(0, end);
+      pos = readStart;
+
+      if (pos === 0 && carry.length > 0) {
+        const line = carry.toString("utf8").trim();
+        if (line) {
+          try {
+            const obj = JSON.parse(line);
+            if (obj && obj.type === "USER_INPUT" && (!obj.source || obj.source === "USER_EXPLICIT")) {
+              return Number.isInteger(obj.step_index) ? obj.step_index : null;
+            }
+          } catch {
+            // ignore
+          }
+        }
+      }
+    }
+  } catch {
+    return null;
+  } finally {
+    if (fd !== undefined) {
+      try {
+        fs.closeSync(fd);
+      } catch {
+        // ignore
+      }
+    }
+  }
+  return null;
+}
+
+function resolveUserTurnKey(input, lastUserInput) {
+  const userStepIdx = findLatestExplicitUserStep(input.transcriptPath);
+  if (userStepIdx !== null) {
+    return `u_step:${userStepIdx}`;
+  }
+  if (input.initialNumSteps !== undefined && input.initialNumSteps !== null) {
+    return `init:${input.initialNumSteps}:${sha1Hex(lastUserInput)}`;
+  }
+  return `hash:${sha1Hex(lastUserInput)}`;
+}
+
 async function main() {
   const config = loadConfig();
   if (!config.autoRecall?.enabled) {
@@ -125,9 +212,15 @@ async function main() {
   const safeId = conversationId.replace(/[^a-zA-Z0-9_-]/g, "_");
   const statePath = path.join(stateDir, `conv_${safeId}.json`);
   const convState = Object.assign(
-    { seenFirstTurn: false, turn: 0, recentHits: [] },
+    { seenFirstTurn: false, turn: 0, lastUserTurnKey: "", recentHits: [] },
     loadJsonSafe(statePath, {})
   );
+
+  const userTurnKey = resolveUserTurnKey(input, lastUserInput);
+  if (convState.seenFirstTurn && convState.lastUserTurnKey === userTurnKey) {
+    writeOut({});
+    return;
+  }
 
   const nextTurn = (Number(convState.turn) || 0) + 1;
   const recentHits = Array.isArray(convState.recentHits)
@@ -177,6 +270,7 @@ async function main() {
 
     convState.seenFirstTurn = true;
     convState.turn = nextTurn;
+    convState.lastUserTurnKey = userTurnKey;
     convState.recentHits = [
       ...recentHits,
       ...firstHits.map((h) => ({ key: `${h.scope}:${h.path}`, turn: nextTurn })),
@@ -215,6 +309,7 @@ async function main() {
   }
 
   convState.turn = nextTurn;
+  convState.lastUserTurnKey = userTurnKey;
   convState.recentHits = [
     ...recentHits,
     ...freshHits.map((h) => ({ key: `${h.scope}:${h.path}`, turn: nextTurn })),
